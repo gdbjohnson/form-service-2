@@ -1,0 +1,39 @@
+{
+  "name": "form-service-2",
+  "private": true,
+  "packageManager": "pnpm@9.6.0",
+  "version": "0.1.0",
+  "description": "Dynamic forms POC monorepo (backend + frontend + shared)",
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"pnpm --filter @apps/backend dev\" \"pnpm --filter @apps/frontend dev\"",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write .",
+    "db:migrate": "pnpm --filter @apps/backend db:migrate",
+    "db:rollback": "pnpm --filter @apps/backend db:rollback",
+    "db:seed": "pnpm --filter @apps/backend db:seed",
+    "db:codegen": "pnpm --filter @apps/backend db:codegen",
+    "test": "pnpm -r test -- --run",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "eslint": "^9.7.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-unused-imports": "^3.2.0",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.9",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  },
+  "lint-staged": {
+    "**/*.{ts,tsx,js,jsx,json,md}": [
+      "prettier --write",
+      "eslint --fix"
+    ]
+  }
+}
+
