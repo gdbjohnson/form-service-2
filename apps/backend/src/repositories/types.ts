@@ -1,5 +1,4 @@
 import type { Kysely, Transaction } from 'kysely';
-import type { DB } from '@shared/db.types';
+import type { DB } from '@packages/shared';
 
 export type DBX = Kysely<DB> | Transaction<DB>;
-

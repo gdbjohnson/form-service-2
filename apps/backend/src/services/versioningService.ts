@@ -16,7 +16,7 @@ export class VersioningService {
     description: string | null;
     fields: Array<{
       field_key: string;
-      type: string;
+      type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'radio' | 'checkbox';
       label: string;
       help_text?: string | null;
       required: boolean;
@@ -40,7 +40,7 @@ export class VersioningService {
     formId: string;
     fields: Array<{
       field_key: string;
-      type: string;
+      type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'radio' | 'checkbox';
       label: string;
       help_text?: string | null;
       required: boolean;
@@ -62,5 +62,3 @@ export class VersioningService {
     });
   }
 }
-
-

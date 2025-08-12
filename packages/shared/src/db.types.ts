@@ -56,5 +56,3 @@ export interface DB {
   responses: Responses;
   answers: Answers;
 }
-
-

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { zField } from './field';
+export { zField };
 
 export const zFormDefinition = z
   .object({

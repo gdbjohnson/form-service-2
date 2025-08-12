@@ -15,7 +15,7 @@ export function ResponsesPage() {
       .finally(() => setLoading(false));
   }, [formId]);
 
-  const csv = React.useMemo(() => {
+  const csv = React.useMemo<string>(() => {
     if (!items.length) return '';
     const keys = Array.from(
       items.reduce((set, it) => {
@@ -24,7 +24,10 @@ export function ResponsesPage() {
       }, new Set<string>()),
     );
     const header = ['id', 'submitted_at', ...keys];
-    const rows = items.map((it) => [it.id, it.submitted_at, ...keys.map((k) => JSON.stringify(it.answers[k] ?? ''))]);
+    const rows = items.map((it) => {
+      const ans: Record<string, unknown> = it.answers as Record<string, unknown>;
+      return [it.id, it.submitted_at, ...keys.map((k) => JSON.stringify(ans[k] ?? ''))];
+    });
     return [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
   }, [items]);
 

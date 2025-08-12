@@ -20,7 +20,9 @@ export class ResponseRepository {
     if (answers.length) {
       await this.db
         .insertInto('answers')
-        .values(answers.map((a) => ({ ...a, response_id: response.id })))
+        .values(
+          answers.map((a) => ({ response_id: response.id, field_id: a.fieldId, value: a.value })),
+        )
         .execute();
     }
     return response;
@@ -48,15 +50,27 @@ export class ResponseRepository {
     if (formVersionId) q = q.where('responses.form_version_id', '=', formVersionId);
     if (from) q = q.where('responses.submitted_at', '>=', from);
     if (to) q = q.where('responses.submitted_at', '<=', to);
-    const items = await q.orderBy('responses.submitted_at desc').limit(limit).offset(offset).execute();
+    const items = await q
+      .orderBy('responses.submitted_at desc')
+      .limit(limit)
+      .offset(offset)
+      .execute();
 
     // Fetch answers joined with fields
     const respIds = items.map((i) => i.id);
-    if (respIds.length === 0) return { items, answersByResponse: new Map<string, Array<{ fieldKey: string; value: string }>>() };
+    if (respIds.length === 0)
+      return {
+        items,
+        answersByResponse: new Map<string, Array<{ fieldKey: string; value: string }>>(),
+      };
     const answers = await this.db
       .selectFrom('answers')
       .innerJoin('fields', 'fields.id', 'answers.field_id')
-      .select(['answers.response_id as responseId', 'fields.field_key as fieldKey', 'answers.value as value'])
+      .select([
+        'answers.response_id as responseId',
+        'fields.field_key as fieldKey',
+        'answers.value as value',
+      ])
       .where('answers.response_id', 'in', respIds)
       .execute();
     const map = new Map<string, Array<{ fieldKey: string; value: string }>>();
@@ -68,5 +82,3 @@ export class ResponseRepository {
     return { items, answersByResponse: map };
   }
 }
-
-
