@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "Dynamic forms POC monorepo (backend + frontend + shared)",
   "scripts": {
-    "dev": "concurrently -n backend,frontend -c blue,green \"pnpm --filter @apps/backend dev\" \"pnpm --filter @apps/frontend dev\"",
+    "dev": "concurrently -n shared,backend,frontend -c magenta,blue,green \"pnpm --filter @packages/shared dev\" \"pnpm --filter @apps/backend dev\" \"pnpm --filter @apps/frontend dev\"",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",

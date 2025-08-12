@@ -6,6 +6,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@shared': path.resolve(__dirname, '../../packages/shared/src'),
+      '@packages/shared': path.resolve(__dirname, '../../packages/shared/src'),
     },
   },
 });

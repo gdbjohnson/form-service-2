@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Kysely, PostgresDialect, sql } from 'kysely';
 import pg from 'pg';
 import { VersioningService } from './versioningService';
-import type { DB } from '@shared/db.types';
+import type { DB } from '@packages/shared';
 
 const { Pool } = pg as any;
 

@@ -2,13 +2,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db/client';
 import { VersioningService } from '../services/versioningService';
-import { zFormDefinition, zFormMetaUpdate, zFormVersionPayload } from '@shared/schemas/form';
-import { buildResponseSchema } from '@shared/schemas/responseSchema';
+import { zFormDefinition, zFormMetaUpdate, zFormVersionPayload, buildResponseSchema, answersToMap } from '@packages/shared';
 import { FieldRepository } from '../repositories/fieldRepository';
 import { FormRepository } from '../repositories/formRepository';
 import { FormVersionRepository } from '../repositories/formVersionRepository';
 import { ResponseRepository } from '../repositories/responseRepository';
-import { answersToMap } from '@shared/utils/dto';
 
 export const formsRouter = Router();
 

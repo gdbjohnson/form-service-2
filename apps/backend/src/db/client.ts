@@ -1,6 +1,6 @@
 import { Kysely, PostgresDialect } from 'kysely';
 import pg from 'pg';
-import type { DB } from '@shared/db.types';
+import type { DB } from '@packages/shared';
 import { env } from '../env';
 
 const { Pool } = pg;

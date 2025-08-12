@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import type { DB } from '@shared/db.types';
+import type { DB } from '@packages/shared';
 import { FieldRepository } from '../repositories/fieldRepository';
 import { FormRepository } from '../repositories/formRepository';
 import { FormVersionRepository } from '../repositories/formVersionRepository';
