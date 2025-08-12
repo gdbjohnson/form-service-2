@@ -5,45 +5,47 @@ export function buildResponseSchema(fields: ZField[]) {
   const shape: Record<string, z.ZodTypeAny> = {};
 
   for (const field of fields) {
-    let schema: z.ZodTypeAny;
     switch (field.type) {
       case 'text':
       case 'textarea': {
-        schema = z.string();
+        let s = z.string();
         const { minLength, maxLength, pattern } = field.config as any;
-        if (typeof minLength === 'number') schema = schema.min(minLength);
-        if (typeof maxLength === 'number') schema = schema.max(maxLength);
-        if (typeof pattern === 'string') schema = schema.regex(new RegExp(pattern));
+        if (typeof minLength === 'number') s = s.min(minLength);
+        if (typeof maxLength === 'number') s = s.max(maxLength);
+        if (typeof pattern === 'string') s = s.regex(new RegExp(pattern));
+        shape[field.fieldKey] = field.required ? s : s.optional();
         break;
       }
       case 'number': {
-        schema = z.coerce.number();
+        let s = z.coerce.number();
         const { min, max } = field.config as any;
-        if (typeof min === 'number') schema = schema.min(min);
-        if (typeof max === 'number') schema = schema.max(max);
+        if (typeof min === 'number') s = s.min(min);
+        if (typeof max === 'number') s = s.max(max);
+        shape[field.fieldKey] = field.required ? s : s.optional();
         break;
       }
       case 'date': {
-        schema = z.string().datetime();
-        // Could enforce min/max date, but keep simple for now
+        const s = z.string().datetime();
+        shape[field.fieldKey] = field.required ? s : s.optional();
         break;
       }
       case 'select':
       case 'radio': {
         const options: string[] = (field.config as any).options ?? [];
-        schema = z.enum(options as [string, ...string[]]);
+        const s = options.length > 0 ? z.enum(options as [string, ...string[]]) : z.string();
+        shape[field.fieldKey] = field.required ? s : s.optional();
         break;
       }
       case 'checkbox': {
-        schema = z.coerce.boolean();
+        const s = z.coerce.boolean();
+        shape[field.fieldKey] = field.required ? s : s.optional();
         break;
       }
       default: {
-        schema = z.any();
+        const s = z.any();
+        shape[field.fieldKey] = field.required ? s : s.optional();
       }
     }
-    if (!field.required) schema = schema.optional();
-    shape[field.fieldKey] = schema;
   }
 
   return z.object(shape);
