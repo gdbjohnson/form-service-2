@@ -8,7 +8,8 @@ import { env } from '../env';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const MIGRATIONS_DIR = path.resolve(__dirname, '../../../migrations');
+// __dirname = apps/backend/src/db → repo root is four levels up
+const MIGRATIONS_DIR = path.resolve(__dirname, '../../../../migrations');
 
 async function ensureMigrationsTable(client: Client) {
   await client.query(`
@@ -26,6 +27,9 @@ async function appliedMigrations(client: Client): Promise<Set<string>> {
 }
 
 function listMigrationFiles(dir: string, direction: 'up' | 'down') {
+  if (!fs.existsSync(dir)) {
+    throw new Error(`Migrations directory not found: ${dir}`);
+  }
   return fs
     .readdirSync(dir)
     .filter((f) => f.endsWith(`.${direction}.sql`))
