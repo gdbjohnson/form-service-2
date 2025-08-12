@@ -206,9 +206,11 @@ formsRouter.get('/:formId/stats', async (req, res) => {
   const total = await q.executeTakeFirst();
 
   // submissions by day (last 30)
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   let q2 = db
     .selectFrom('responses')
     .where('form_id', '=', formId)
+    .where('submitted_at', '>=', since)
     .select((eb) => [
       eb.sql<string>`date_trunc('day', ${eb.ref('submitted_at')})`.as('day'),
       eb.fn.countAll().as('count'),

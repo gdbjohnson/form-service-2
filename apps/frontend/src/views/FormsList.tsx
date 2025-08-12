@@ -1,5 +1,6 @@
 import React from 'react';
 import { api } from '../lib/api';
+import { Link } from 'react-router-dom';
 
 type FormListItem = {
   id: string;
@@ -35,9 +36,9 @@ export function FormsList() {
           <li key={f.id} style={{ marginBottom: 8 }}>
             <strong>{f.name}</strong> (v{f.currentVersion}) – submissions: {Number(f.submissionCount)}
             {' '}
-            <a href={`#/forms/${f.id}/fill`} style={{ marginLeft: 8 }}>Fill</a>
-            <a href={`#/forms/${f.id}/responses`} style={{ marginLeft: 8 }}>Responses</a>
-            <a href={`#/forms/${f.id}/reports`} style={{ marginLeft: 8 }}>Reports</a>
+            <Link to={`/forms/${f.id}/fill`} style={{ marginLeft: 8 }}>Fill</Link>
+            <Link to={`/forms/${f.id}/responses`} style={{ marginLeft: 8 }}>Responses</Link>
+            <Link to={`/forms/${f.id}/reports`} style={{ marginLeft: 8 }}>Reports</Link>
           </li>
         ))}
       </ul>

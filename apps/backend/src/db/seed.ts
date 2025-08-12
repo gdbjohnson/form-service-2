@@ -113,6 +113,55 @@ async function main() {
     .where('id', '=', form.id)
     .execute();
 
+  // Seed some responses for both versions
+  const fieldsV2 = await db
+    .selectFrom('fields')
+    .selectAll()
+    .where('form_version_id', '=', v2.id)
+    .execute();
+
+  const findField = (arr: any[], key: string) => arr.find((f) => f.field_key === key)!;
+  const submit = async (formId: string, versionId: string, values: Record<string, any>) => {
+    const response = await db
+      .insertInto('responses')
+      .values({ form_id: formId, form_version_id: versionId })
+      .returning(['id'])
+      .executeTakeFirstOrThrow();
+    const fields = await db
+      .selectFrom('fields')
+      .select(['id', 'field_key'])
+      .where('form_version_id', '=', versionId)
+      .execute();
+    const fieldIdByKey = Object.fromEntries(fields.map((f) => [f.field_key, f.id]));
+    await db
+      .insertInto('answers')
+      .values(
+        Object.entries(values).map(([k, v]) => ({
+          response_id: response.id,
+          field_id: fieldIdByKey[k],
+          value: typeof v === 'string' ? v : JSON.stringify(v),
+        })),
+      )
+      .execute();
+  };
+
+  await submit(form.id, v1.id, {
+    name: 'Alice',
+    satisfaction: 'great',
+    rating: 5,
+  });
+  await submit(form.id, v1.id, {
+    name: 'Bob',
+    satisfaction: 'ok',
+    rating: 3,
+  });
+  await submit(form.id, v2.id, {
+    name: 'Cara',
+    satisfaction: 'great',
+    rating: 5,
+    comment: 'Awesome!',
+  });
+
   // Event Registration form (single version)
   const eventForm = await db
     .insertInto('forms')
@@ -156,6 +205,18 @@ async function main() {
       },
     ])
     .execute();
+
+  // Event registrations
+  await submit(eventForm.id, eventV1.id, {
+    ticket: 'standard',
+    date: new Date().toISOString(),
+    newsletter: true,
+  });
+  await submit(eventForm.id, eventV1.id, {
+    ticket: 'vip',
+    date: new Date().toISOString(),
+    newsletter: false,
+  });
 
   console.log('Seed complete');
 }
