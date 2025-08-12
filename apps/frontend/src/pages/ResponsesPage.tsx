@@ -2,14 +2,20 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 
+type ResponseItem = {
+  id: string;
+  submitted_at: string;
+  answers: Record<string, unknown>;
+};
+
 export function ResponsesPage() {
   const { formId } = useParams();
-  const [items, setItems] = React.useState<any[]>([]);
+  const [items, setItems] = React.useState<ResponseItem[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    api<{ items: any[] }>(`/forms/${formId}/responses`)
+    api<{ items: ResponseItem[] }>(`/forms/${formId}/responses`)
       .then((r) => setItems(r.items))
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false));
@@ -73,4 +79,3 @@ export function ResponsesPage() {
     </div>
   );
 }
-

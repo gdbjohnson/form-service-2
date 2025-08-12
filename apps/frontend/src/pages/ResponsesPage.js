@@ -21,7 +21,10 @@ export function ResponsesPage() {
             return set;
         }, new Set()));
         const header = ['id', 'submitted_at', ...keys];
-        const rows = items.map((it) => [it.id, it.submitted_at, ...keys.map((k) => JSON.stringify(it.answers[k] ?? ''))]);
+        const rows = items.map((it) => {
+            const ans = it.answers;
+            return [it.id, it.submitted_at, ...keys.map((k) => JSON.stringify(ans[k] ?? ''))];
+        });
         return [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
     }, [items]);
     if (loading)
