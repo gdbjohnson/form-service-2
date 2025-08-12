@@ -34,6 +34,10 @@ export function FormsList() {
         {forms.map((f) => (
           <li key={f.id} style={{ marginBottom: 8 }}>
             <strong>{f.name}</strong> (v{f.currentVersion}) – submissions: {Number(f.submissionCount)}
+            {' '}
+            <a href={`#/forms/${f.id}/fill`} style={{ marginLeft: 8 }}>Fill</a>
+            <a href={`#/forms/${f.id}/responses`} style={{ marginLeft: 8 }}>Responses</a>
+            <a href={`#/forms/${f.id}/reports`} style={{ marginLeft: 8 }}>Reports</a>
           </li>
         ))}
       </ul>
