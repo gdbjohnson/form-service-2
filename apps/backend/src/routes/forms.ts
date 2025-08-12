@@ -218,7 +218,55 @@ formsRouter.get('/:formId/stats', async (req, res) => {
   if (v) q2 = q2.where('form_version_id', '=', v.id);
   const byDay = await q2.execute();
 
-  res.json({ total: Number(total?.count ?? 0), byDay });
+  // per-field aggregates
+  const fieldRepo = new FieldRepository(db);
+  const versionId = v ? v.id : (await fvRepo.getLatestVersion(formId))?.id;
+  const fields = versionId ? await fieldRepo.listByVersion(versionId) : [];
+
+  const selectRadioFreq: Record<string, Array<{ option: string; count: number }>> = {};
+  const numericSummary: Record<string, { count: number; min: number | null; max: number | null; avg: number | null }> = {};
+
+  for (const f of fields) {
+    if (f.type === 'select' || f.type === 'radio') {
+      const options: string[] = ((f.config as any)?.options ?? []) as string[];
+      const arr: Array<{ option: string; count: number }> = [];
+      for (const opt of options) {
+        const { count } =
+          (await db
+            .selectFrom('answers')
+            .select((eb) => eb.fn.countAll().as('count'))
+            .where('answers.field_id', '=', f.id)
+            .where('answers.value', '=', opt)
+            .executeTakeFirst()) ?? { count: 0 };
+        arr.push({ option: opt, count: Number(count ?? 0) });
+      }
+      selectRadioFreq[f.field_key] = arr;
+    } else if (f.type === 'number') {
+      const row = await db
+        .selectFrom('answers')
+        .select((eb) => [
+          eb.fn.countAll().as('count'),
+          eb.sql<number>`MIN((answers.value)::numeric)`.as('min'),
+          eb.sql<number>`MAX((answers.value)::numeric)`.as('max'),
+          eb.sql<number>`AVG((answers.value)::numeric)`.as('avg'),
+        ])
+        .where('answers.field_id', '=', f.id)
+        .executeTakeFirst();
+      numericSummary[f.field_key] = {
+        count: Number(row?.count ?? 0),
+        min: (row as any)?.min ?? null,
+        max: (row as any)?.max ?? null,
+        avg: (row as any)?.avg ?? null,
+      };
+    }
+  }
+
+  res.json({
+    total: Number(total?.count ?? 0),
+    byDay,
+    selectRadioFreq,
+    numericSummary,
+  });
 });
 
 
