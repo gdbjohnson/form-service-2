@@ -1,48 +1,52 @@
 // Kysely DB types (manual). Optionally replace via codegen.
+import type { ColumnType, Generated } from 'kysely';
+
+type Timestamp = ColumnType<string, string | undefined, string | undefined>;
+
 export interface Forms {
-  id: string;
+  id: Generated<string>;
   name: string;
   description: string | null;
-  current_version: number;
-  created_at: string;
-  updated_at: string;
+  current_version: ColumnType<number, number | undefined, number>;
+  created_at: Timestamp;
+  updated_at: Timestamp;
 }
 
 export interface FormVersions {
-  id: string;
+  id: Generated<string>;
   form_id: string;
   version: number;
-  is_active: boolean;
-  created_at: string;
+  is_active: ColumnType<boolean, boolean | undefined, boolean>;
+  created_at: Timestamp;
 }
 
 export interface Fields {
-  id: string;
+  id: Generated<string>;
   form_version_id: string;
   field_key: string;
   type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'radio' | 'checkbox';
   label: string;
   help_text: string | null;
-  required: boolean;
-  order: number;
+  required: ColumnType<boolean, boolean | undefined, boolean>;
+  order: ColumnType<number, number | undefined, number>;
   config: unknown;
-  created_at: string;
+  created_at: Timestamp;
 }
 
 export interface Responses {
-  id: string;
+  id: Generated<string>;
   form_id: string;
   form_version_id: string;
-  submitted_at: string;
-  created_at: string;
+  submitted_at: ColumnType<string, string | undefined, string | undefined>;
+  created_at: Timestamp;
 }
 
 export interface Answers {
-  id: string;
+  id: Generated<string>;
   response_id: string;
   field_id: string;
   value: string;
-  created_at: string;
+  created_at: Timestamp;
 }
 
 export interface DB {
