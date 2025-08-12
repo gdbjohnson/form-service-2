@@ -11,7 +11,8 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --out-dir dist",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint 'src/**/*.{ts,tsx}'"
+    "lint": "eslint 'src/**/*.{ts,tsx}'",
+    "test": "vitest"
   },
   "dependencies": {
     "zod": "^3.23.8"
@@ -19,7 +20,8 @@
   "devDependencies": {
     "tsup": "^8.1.0",
     "typescript": "^5.5.4",
-    "eslint": "^9.7.0"
+    "eslint": "^9.7.0",
+    "vitest": "^2.0.5"
   }
 }
 
